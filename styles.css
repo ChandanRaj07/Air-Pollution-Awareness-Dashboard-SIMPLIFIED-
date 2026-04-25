@@ -1,0 +1,574 @@
+/* ================================================================
+   styles.css – Air Pollution Awareness Dashboard
+   Design direction: Scientific-editorial with data-ink ratio focus.
+   Fonts: "Space Mono" (mono/technical) + "DM Sans" (readable body)
+   Palette: Dark sky background, neon-tinted data colours
+   ================================================================ */
+
+/* ── Google Fonts ───────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+/* ── CSS Variables ──────────────────────────────────────────────── */
+:root {
+  /* Palette */
+  --bg-deep:    #0a0e1a;
+  --bg-panel:   #111827;
+  --bg-card:    #1a2235;
+  --bg-card-2:  #1e2d45;
+  --border:     rgba(99,179,237,0.15);
+  --border-bright: rgba(99,179,237,0.4);
+  --text-primary: #e8f4fd;
+  --text-secondary: #8ba7c0;
+  --text-muted: #4a6a85;
+  --accent:     #63b3ed;
+  --accent-glow: rgba(99,179,237,0.2);
+
+  /* AQI colours */
+  --aqi-good:      #34a853;
+  --aqi-sat:       #8bc34a;
+  --aqi-moderate:  #fbbc04;
+  --aqi-poor:      #ff6d00;
+  --aqi-very-poor: #d32f2f;
+  --aqi-severe:    #6a1b9a;
+
+  /* Typography */
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+
+  /* Spacing */
+  --gap: 1.25rem;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+/* ── Reset & Base ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-panel); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+
+/* ── Header ─────────────────────────────────────────────────────── */
+header {
+  background: linear-gradient(135deg, #0d1b2e 0%, #0a1628 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 1.2rem var(--gap) 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent) 0%, #4a90d9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--font-mono);
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* City Selector */
+.city-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.city-selector-wrap label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#citySelect {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 160px;
+}
+
+#citySelect:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* ── Main Layout ────────────────────────────────────────────────── */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  gap: var(--gap);
+}
+
+/* Top row: gauge + map */
+.top-row {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--gap);
+}
+
+/* Middle row: trend chart full width */
+/* Bottom row: pollutants + health guide */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+/* ── Card ───────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.card:hover { border-color: var(--border-bright); }
+
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+/* ── Gauge Card ─────────────────────────────────────────────────── */
+.gauge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 180px;
+  height: 105px; /* half-circle */
+  margin: 0.5rem auto 0.25rem;
+}
+
+.gauge-wrap canvas { display: block; }
+
+.gauge-center {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.gauge-value {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gauge-unit {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.gauge-badge {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-top: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.gauge-date {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+}
+
+/* ── Map Card ───────────────────────────────────────────────────── */
+.map-card { padding: 0; overflow: hidden; }
+
+#mapContainer {
+  width: 100%;
+  height: 340px;
+  border-radius: var(--radius);
+}
+
+/* Leaflet tooltip override */
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card-2) !important;
+  border: 1px solid var(--border-bright) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+}
+
+.leaflet-popup-tip { background: var(--bg-card-2) !important; }
+.leaflet-popup-close-button { color: var(--text-secondary) !important; }
+
+.map-popup h3 {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.map-popup .popup-aqi {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  line-height: 1;
+}
+
+.map-popup .popup-cat {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.map-popup .popup-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  padding-top: 0.35rem;
+  margin-top: 0.35rem;
+  gap: 1rem;
+}
+
+/* ── Trend Chart Card ───────────────────────────────────────────── */
+.trend-card canvas { max-height: 240px; }
+
+/* ── Pollutant Breakdown Card ───────────────────────────────────── */
+.pollutant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.pollutant-chip {
+  background: var(--bg-card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: border-color 0.2s;
+}
+
+.pollutant-chip:hover { border-color: var(--border-bright); }
+
+.chip-name {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.chip-value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chip-unit {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+/* ── Health Guide Card ──────────────────────────────────────────── */
+.health-guide { overflow-y: auto; max-height: 420px; }
+
+.aqi-range-list { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+
+.aqi-range-item {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card-2);
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.aqi-range-item:hover { border-color: var(--border-bright); }
+
+.range-stripe {
+  width: 8px;
+  border-radius: 4px;
+  align-self: stretch;
+  min-height: 50px;
+}
+
+.range-body {}
+
+.range-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.range-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.range-nums {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.range-concern {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.range-tip {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ── How-To Banner ──────────────────────────────────────────────── */
+.howto-banner {
+  background: linear-gradient(135deg, #0d2a4d 0%, #0a1e38 100%);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+}
+
+.howto-banner h2 {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.65rem;
+}
+
+.howto-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.howto-step {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-glow);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.step-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 1.5rem var(--gap);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 0.5rem;
+}
+
+footer a { color: var(--accent); text-decoration: none; }
+
+/* ── Loading overlay ────────────────────────────────────────────── */
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: opacity 0.4s;
+}
+
+#loadingOverlay.hidden { opacity: 0; pointer-events: none; }
+
+.loader-ring {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+/* ── Tooltip (custom) ───────────────────────────────────────────── */
+[data-tooltip] { position: relative; cursor: help; }
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card-2);
+  border: 1px solid var(--border-bright);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 50;
+}
+
+[data-tooltip]:hover::after { opacity: 1; }
+
+/* ── Responsive breakpoints ─────────────────────────────────────── */
+
+/* Tablet (≤900px): stack top row */
+@media (max-width: 900px) {
+  .top-row {
+    grid-template-columns: 1fr;
+  }
+
+  .gauge-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+  }
+
+  #mapContainer { height: 280px; }
+
+  .bottom-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile (≤600px) */
+@media (max-width: 600px) {
+  :root { --gap: 0.85rem; }
+
+  .header-inner { flex-direction: column; align-items: flex-start; }
+
+  .city-selector-wrap { width: 100%; }
+  #citySelect { flex: 1; }
+
+  .gauge-wrap { width: 150px; height: 88px; }
+  .gauge-value { font-size: 1.8rem; }
+
+  #mapContainer { height: 240px; }
+
+  .pollutant-grid { grid-template-columns: repeat(3, 1fr); }
+
+  .howto-steps { grid-template-columns: 1fr; }
+}
